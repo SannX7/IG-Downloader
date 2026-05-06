@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IG Downloader — No Ads</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e0f;
+    --bg2: #18181b;
+    --bg3: #232327;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0eff0;
+    --muted: #888;
+    --hint: #555;
+    --accent: #e1306c;
+    --accent2: #f77737;
+    --success: #3fc87a;
+    --info: #5b8def;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 0.4rem;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #fff;
+  }
+
+  h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.3px; }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 600px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    height: 44px;
+    padding: 0 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]:focus { border-color: var(--border2); }
+  input[type="text"]::placeholder { color: var(--hint); }
+
+  .btn {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .btn:hover { background: #2c2c32; }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary {
+    background: linear-gradient(135deg, #e1306c, #f77737);
+    border-color: transparent;
+    color: #fff;
+  }
+  .btn.primary:hover { opacity: 0.88; background: linear-gradient(135deg, #e1306c, #f77737); }
+
+  .paste-btn {
+    width: 100%;
+    margin-top: 10px;
+    height: 36px;
+    font-size: 13px;
+    justify-content: center;
+    color: var(--muted);
+  }
+
+  #statusBox { max-width: 600px; width: 100%; }
+  #resultBox { max-width: 600px; width: 100%; }
+
+  .status {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+  }
+  .status.err { color: #f05c5c; }
+
+  .spinner {
+    width: 15px; height: 15px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .result-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .result-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #e1306c22, #f7773722);
+    color: var(--accent2);
+    border: 1px solid #e1306c44;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .url-display {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--hint);
+    background: var(--bg3);
+    word-break: break-all;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .methods { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 10px; }
+
+  .method-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    transition: border-color 0.15s;
+  }
+  .method-item:hover { border-color: var(--border2); }
+
+  .method-name {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .method-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  .method-dl {
+    width: 100%;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .method-dl:hover { background: rgba(255,255,255,0.05); border-color: var(--border2); }
+  .method-dl.highlight {
+    background: linear-gradient(135deg, #e1306c22, #f7773722);
+    border-color: #e1306c66;
+    color: #f77737;
+  }
+  .method-dl.highlight:hover { background: linear-gradient(135deg, #e1306c33, #f7773733); }
+
+  .tip-box {
+    max-width: 600px;
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    font-size: 12px;
+    color: var(--hint);
+    line-height: 1.7;
+    margin-top: 0.5rem;
+  }
+  .tip-box b { color: var(--muted); font-weight: 500; }
+
+  .history {
+    max-width: 600px;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+  .history-title {
+    font-size: 12px;
+    color: var(--hint);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .history-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.15s;
+    word-break: break-all;
+  }
+  .history-item:hover { border-color: var(--border2); color: var(--text); }
+
+  .footer {
+    margin-top: 3rem;
+    font-size: 11px;
+    color: var(--hint);
+    text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 1.5rem 0.75rem 3rem; }
+    h1 { font-size: 20px; }
+    .input-row { flex-wrap: wrap; }
+    .input-row input { width: 100%; }
+    .btn.primary { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="brand">
+  <div class="brand-icon"><i class="ti ti-brand-instagram"></i></div>
+  <h1>IG Downloader</h1>
+</div>
+<p class="subtitle">No ads · No limit · Free forever</p>
+
+<div class="card">
+  <div class="input-row">
+    <input type="text" id="urlInput" placeholder="Paste link Instagram di sini..." />
+    <button class="btn primary" onclick="processUrl()">
+      <i class="ti ti-download"></i> Download
+    </button>
+  </div>
+  <button class="btn paste-btn" onclick="pasteFromClipboard()">
+    <i class="ti ti-clipboard"></i> Paste dari clipboard
+  </button>
+</div>
+
+<div id="statusBox"></div>
+<div id="resultBox"></div>
+
+<div class="tip-box">
+  <b>Format link yang didukung:</b><br>
+  · Reel: <code>instagram.com/reel/xxxxx</code><br>
+  · Post foto/video: <code>instagram.com/p/xxxxx</code><br>
+  · IGTV: <code>instagram.com/tv/xxxxx</code><br>
+  · Story: <code>instagram.com/stories/username/xxxxx</code><br><br>
+  <b>Catatan:</b> Konten private tidak bisa didownload. Pastikan akun target public.
+</div>
+
+<div class="history" id="historyBox" style="display:none">
+  <div class="history-title"><i class="ti ti-history"></i> Riwayat</div>
+  <div id="historyList"></div>
+</div>
+
+<div class="footer">Made with ❤️ · Static, no backend, no tracking</div>
+
+<script>
+const METHODS = [
+  {
+    name: 'SnapInsta',
+    icon: 'ti-bolt',
+    desc: 'Paling reliable, support reel & post. Klik → paste URL → Download.',
+    baseUrl: 'https://snapinsta.app/',
+    highlight: true
+  },
+  {
+    name: 'SaveFrom',
+    icon: 'ti-arrow-down-circle',
+    desc: 'Support berbagai format & kualitas video.',
+    baseUrl: 'https://en.savefrom.net/#url=',
+    appendUrl: true
+  },
+  {
+    name: 'InstaFinsta',
+    icon: 'ti-photo-down',
+    desc: 'Alternatif cepat, bisa download foto & video sekaligus.',
+    baseUrl: 'https://instafinsta.com/',
+    highlight: false
+  },
+  {
+    name: 'SSSTagram',
+    icon: 'ti-device-mobile-down',
+    desc: 'Cocok untuk reel, bisa pilih kualitas HD.',
+    baseUrl: 'https://ssstagram.com/instagram-reel-downloader',
+    highlight: false
+  }
+];
+
+let history = JSON.parse(localStorage.getItem('ig_dl_history') || '[]');
+renderHistory();
+
+async function pasteFromClipboard() {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text && text.includes('instagram.com')) {
+      document.getElementById('urlInput').value = text;
+      processUrl();
+    } else if (text) {
+      document.getElementById('urlInput').value = text;
+    }
+  } catch {
+    document.getElementById('urlInput').focus();
+  }
+}
+
+function extractShortcode(url) {
+  const m = url.match(/\/(reel|p|tv|stories)\/([A-Za-z0-9_\-]+)/);
+  return m ? { type: m[1], code: m[2] } : null;
+}
+
+function getPostType(typeStr) {
+  const map = { reel: 'Reel', p: 'Post', tv: 'IGTV', stories: 'Story' };
+  return map[typeStr] || 'Konten IG';
+}
+
+function processUrl() {
+  const raw = document.getElementById('urlInput').value.trim();
+  const status = document.getElementById('statusBox');
+  const result = document.getElementById('resultBox');
+  result.innerHTML = '';
+
+  if (!raw) {
+    status.innerHTML = '<div class="status err"><i class="ti ti-alert-circle"></i> URL kosong bro</div>';
+    return;
+  }
+
+  let url = raw;
+  if (!url.startsWith('http')) url = 'https://' + url;
+
+  if (!url.includes('instagram.com')) {
+    status.innerHTML = '<div class="status err"><i class="ti ti-alert-circle"></i> Bukan link Instagram bro</div>';
+    return;
+  }
+
+  const extracted = extractShortcode(url);
+  if (!extracted) {
+    status.innerHTML = '<div class="status err"><i class="ti ti-alert-circle"></i> Format link tidak dikenali. Coba copy ulang dari IG.</div>';
+    return;
+  }
+
+  status.innerHTML = '<div class="status"><div class="spinner"></div> Memproses link...</div>';
+
+  setTimeout(() => {
+    status.innerHTML = '';
+    showResult(url, extracted);
+    saveHistory(url, extracted);
+  }, 600);
+}
+
+function showResult(url, extracted) {
+  const result = document.getElementById('resultBox');
+  const postType = getPostType(extracted.type);
+
+  let methodsHtml = '';
+  METHODS.forEach((m, i) => {
+    const dlUrl = m.appendUrl ? m.baseUrl + encodeURIComponent(url) : m.baseUrl;
+    methodsHtml += `
+      <div class="method-item">
+        <div class="method-name">
+          <i class="ti ${m.icon}" style="font-size:15px;color:${m.highlight ? '#f77737' : '#888'}"></i>
+          ${m.name}
+          ${i === 0 ? '<span style="font-size:11px;color:#3fc87a;font-weight:400">· Recommended</span>' : ''}
+        </div>
+        <div class="method-desc">${m.desc}</div>
+        <button class="method-dl ${m.highlight ? 'highlight' : ''}" onclick="openDl('${dlUrl}', '${url}')">
+          <i class="ti ti-external-link"></i> Buka ${m.name}
+        </button>
+      </div>`;
+  });
+
+  result.innerHTML = `
+    <div class="result-card">
+      <div class="result-header">
+        <i class="ti ti-circle-check" style="font-size:20px;color:#3fc87a"></i>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:600">${postType} terdeteksi</div>
+          <div style="font-size:12px;color:var(--hint)">ID: ${extracted.code}</div>
+        </div>
+        <span class="badge">${postType}</span>
+      </div>
+      <div class="url-display">
+        <i class="ti ti-link" style="flex-shrink:0"></i>
+        <span>${url}</span>
+      </div>
+      <div class="methods">
+        <div style="font-size:12px;color:var(--hint);margin-bottom:4px">Pilih salah satu layanan di bawah:</div>
+        ${methodsHtml}
+      </div>
+    </div>`;
+}
+
+function openDl(dlUrl, igUrl) {
+  window.open(dlUrl, '_blank');
+}
+
+function saveHistory(url, extracted) {
+  history = [{ url, type: getPostType(extracted.type), code: extracted.code, ts: Date.now() }, ...history.filter(h => h.url !== url)].slice(0, 8);
+  localStorage.setItem('ig_dl_history', JSON.stringify(history));
+  renderHistory();
+}
+
+function renderHistory() {
+  const box = document.getElementById('historyBox');
+  const list = document.getElementById('historyList');
+  if (!history.length) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  list.innerHTML = history.map(h => `
+    <div class="history-item" onclick="loadHistory('${h.url}')">
+      <i class="ti ti-brand-instagram" style="flex-shrink:0;color:#e1306c"></i>
+      <span style="flex-shrink:0;color:#e1306c;font-size:11px">${h.type}</span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.url}</span>
+    </div>`).join('');
+}
+
+function loadHistory(url) {
+  document.getElementById('urlInput').value = url;
+  processUrl();
+}
+
+document.getElementById('urlInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') processUrl();
+});
+</script>
+</body>
+</html>
